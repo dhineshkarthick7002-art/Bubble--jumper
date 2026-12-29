@@ -285,9 +285,23 @@ export class Game {
     const input = this.inputSystem.getState();
     const level = this.levelSystem.getCurrentLevel();
 
-    this.physicsSystem.update(dt, this.player, input, level, this.collisionSystem);
-    this.bubbleSystem.update(dt, this.player, input);
-    this.collisionSystem.update(dt, this.player, this.bubbleSystem.getBubbles(), level);
+    // Update bubbles first so newly spawned/bobbing floating platforms are
+    // ready and carry a standing player smoothly before physics runs.
+    this.bubbleSystem.update(dt, this.player, input, level);
+
+    const bubblePlatforms = this.bubbleSystem.getPlatformColliders();
+    const activeLevel =
+      level && bubblePlatforms.length > 0
+        ? { ...level, platforms: [...level.platforms, ...bubblePlatforms] }
+        : level;
+
+    this.physicsSystem.update(dt, this.player, input, activeLevel, this.collisionSystem);
+    this.collisionSystem.update(
+      dt,
+      this.player,
+      this.bubbleSystem.getBubbles(),
+      activeLevel
+    );
     this.player.updateAnimation(dt);
     this.levelSystem.update(dt, this.player);
 
@@ -366,6 +380,7 @@ export class Game {
     window.visualViewport?.removeEventListener('resize', this.handleResize);
     document.removeEventListener('touchmove', this.preventTouchScroll);
     this.inputSystem.destroy();
+    this.bubbleSystem.destroy();
     this.hudSystem.destroy();
     this.eventBus.clear();
     this.isInitialized = false;

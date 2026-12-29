@@ -97,6 +97,14 @@ export class Player {
   }
 
   /**
+   * Trigger a subtle puff/bounce feedback when the player creates a bubble.
+   */
+  onCreateBubble() {
+    this.squashX = 1.12;
+    this.squashY = 0.9;
+  }
+
+  /**
    * Update animation state machine, run cycle, blink timer, and squash-stretch spring.
    *
    * @param {number} dt

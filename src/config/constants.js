@@ -85,13 +85,23 @@ export const PLAYER_CONFIG = Object.freeze({
 });
 
 /**
- * Placeholder bubble mechanic constants.
+ * Bubble creation & floating-platform mechanic tuning constants.
  */
 export const BUBBLE_CONFIG = Object.freeze({
   defaultRadius: 24,
-  maxActiveBubbles: 12,
-  defaultLifetimeSeconds: 4.0,
-  riseSpeed: 70,
+  platformWidth: 88,
+  platformHeight: 30,
+  maxActiveBubbles: 6,
+  inflateDuration: 0.16,
+  defaultLifetimeSeconds: 4.5,
+  warningDuration: 1.1,
+  popDuration: 0.22,
+  spawnCooldown: 0.22,
+  inputBufferTime: 0.1,
+  initialRiseSpeed: 95,
+  riseDuration: 0.55,
+  hoverBobAmplitude: 5,
+  hoverBobSpeed: 2.6,
   bounceMultiplier: 1.25,
 });
 
