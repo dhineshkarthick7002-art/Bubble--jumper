@@ -277,6 +277,7 @@ export class Game {
     if (!this.stateManager.is(GAME_STATES.PLAYING)) {
       if (!this.stateManager.is(GAME_STATES.PAUSED)) {
         this.levelSystem.updateAmbient(dt);
+        this.player.updateAnimation(dt);
       }
       return;
     }
@@ -284,10 +285,10 @@ export class Game {
     const input = this.inputSystem.getState();
     const level = this.levelSystem.getCurrentLevel();
 
-    // TODO: Wire full player movement, jump buffering, coyote time, and animation state.
     this.physicsSystem.update(dt, this.player, input);
     this.bubbleSystem.update(dt, this.player, input);
     this.collisionSystem.update(dt, this.player, this.bubbleSystem.getBubbles(), level);
+    this.player.updateAnimation(dt);
     this.levelSystem.update(dt, this.player);
 
     this.syncHud();

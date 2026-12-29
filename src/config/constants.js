@@ -47,24 +47,30 @@ export const GAME_STATES = Object.freeze({
 });
 
 /**
- * Placeholder physics tuning constants (not yet applied to full gameplay).
+ * Physics tuning constants for crisp, natural platformer feel.
  */
 export const PHYSICS_CONFIG = Object.freeze({
-  gravity: 1400,
-  maxFallSpeed: 900,
-  groundFriction: 0.82,
-  airDrag: 0.96,
+  gravity: 1480,
+  fallGravityMultiplier: 1.32,
+  maxFallSpeed: 920,
+  groundAcceleration: 2400,
+  groundDeceleration: 2800,
+  airAcceleration: 1550,
+  airDeceleration: 650,
+  jumpCutMultiplier: 0.48,
+  coyoteTime: 0.1,
+  jumpBufferTime: 0.12,
   buoyancyForce: -420,
 });
 
 /**
- * Placeholder player defaults.
+ * Player dimensions and base movement defaults.
  */
 export const PLAYER_CONFIG = Object.freeze({
   width: 44,
   height: 56,
-  moveSpeed: 320,
-  jumpForce: 620,
+  moveSpeed: 340,
+  jumpForce: 680,
   maxLives: 3,
 });
 
