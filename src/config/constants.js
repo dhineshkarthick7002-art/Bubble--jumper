@@ -1,0 +1,72 @@
+export const GAME_META = Object.freeze({
+  id: 'G0047',
+  title: 'Bubble Jumper',
+  version: '0.1.0-scaffold',
+});
+
+/**
+ * Logical design resolution used to keep gameplay consistent across
+ * desktop and mobile screen sizes.
+ */
+export const VIRTUAL_VIEWPORT = Object.freeze({
+  width: 1280,
+  height: 720,
+});
+
+export const LOOP_CONFIG = Object.freeze({
+  fixedTimeStep: 1 / 60,
+  maxDeltaSeconds: 0.05,
+});
+
+export const GAME_STATES = Object.freeze({
+  BOOT: 'boot',
+  MENU: 'menu',
+  PLAYING: 'playing',
+  PAUSED: 'paused',
+  LEVEL_COMPLETE: 'level_complete',
+  GAME_OVER: 'game_over',
+});
+
+/**
+ * Placeholder physics tuning constants (not yet applied to full gameplay).
+ */
+export const PHYSICS_CONFIG = Object.freeze({
+  gravity: 1400,
+  maxFallSpeed: 900,
+  groundFriction: 0.82,
+  airDrag: 0.96,
+  buoyancyForce: -420,
+});
+
+/**
+ * Placeholder player defaults.
+ */
+export const PLAYER_CONFIG = Object.freeze({
+  width: 44,
+  height: 56,
+  moveSpeed: 320,
+  jumpForce: 620,
+  maxLives: 3,
+});
+
+/**
+ * Placeholder bubble mechanic constants.
+ */
+export const BUBBLE_CONFIG = Object.freeze({
+  defaultRadius: 24,
+  maxActiveBubbles: 12,
+  defaultLifetimeSeconds: 4.0,
+  riseSpeed: 70,
+  bounceMultiplier: 1.25,
+});
+
+/**
+ * Unified input action names shared across keyboard and touch inputs.
+ */
+export const INPUT_ACTIONS = Object.freeze({
+  LEFT: 'left',
+  RIGHT: 'right',
+  JUMP: 'jump',
+  BUBBLE: 'bubble',
+  PAUSE: 'pause',
+});

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b1d33" />
+  <title>Bubble Jumper (G0047)</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <main id="game-shell" aria-label="Bubble Jumper game container">
+    <canvas id="game-canvas" aria-label="Bubble Jumper canvas"></canvas>
+
+    <!-- HUD Overlay -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud__group">
+        <span class="hud__label">Score</span>
+        <strong id="hud-score" class="hud__value">0</strong>
+      </div>
+      <div class="hud__group">
+        <span class="hud__label">Level</span>
+        <strong id="hud-level" class="hud__value">1</strong>
+      </div>
+      <div class="hud__group">
+        <span class="hud__label">Bubbles</span>
+        <strong id="hud-bubbles" class="hud__value">0</strong>
+      </div>
+      <div class="hud__group">
+        <span class="hud__label">Lives</span>
+        <strong id="hud-lives" class="hud__value">3</strong>
+      </div>
+      <button
+        id="btn-pause"
+        class="hud__btn"
+        type="button"
+        aria-label="Pause game"
+      >
+        Pause
+      </button>
+    </header>
+
+    <!-- State Overlay (Menu / Pause / Level Complete / Game Over) -->
+    <section id="state-overlay" class="overlay" aria-live="polite">
+      <div class="overlay__card">
+        <p class="overlay__id">G0047</p>
+        <h1 id="overlay-title" class="overlay__title">Bubble Jumper</h1>
+        <p id="overlay-message" class="overlay__message">
+          Initial architecture scaffold ready. Press Start to preview the shell.
+        </p>
+        <div id="overlay-actions" class="overlay__actions">
+          <button id="btn-primary-action" class="btn btn--primary" type="button">
+            Start
+          </button>
+          <button id="btn-secondary-action" class="btn hidden" type="button">
+            Menu
+          </button>
+        </div>
+        <p class="overlay__hint">
+          Desktop: A/D or Arrows to move, W/Up/Space to jump, E/Shift for bubble, P/Esc to pause.
+        </p>
+      </div>
+    </section>
+
+    <!-- Mobile Touch Controls -->
+    <nav
+      id="touch-controls"
+      class="touch-controls hidden"
+      aria-label="Touch controls"
+    >
+      <div class="touch-controls__cluster">
+        <button
+          class="touch-btn"
+          type="button"
+          data-control="left"
+          aria-label="Move left"
+        >
+          &larr;
+        </button>
+        <button
+          class="touch-btn"
+          type="button"
+          data-control="right"
+          aria-label="Move right"
+        >
+          &rarr;
+        </button>
+      </div>
+      <div class="touch-controls__cluster">
+        <button
+          class="touch-btn touch-btn--accent"
+          type="button"
+          data-control="bubble"
+          aria-label="Use bubble"
+        >
+          O
+        </button>
+        <button
+          class="touch-btn touch-btn--primary"
+          type="button"
+          data-control="jump"
+          aria-label="Jump"
+        >
+          &uarr;
+        </button>
+      </div>
+    </nav>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
