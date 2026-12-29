@@ -285,7 +285,7 @@ export class Game {
     const input = this.inputSystem.getState();
     const level = this.levelSystem.getCurrentLevel();
 
-    this.physicsSystem.update(dt, this.player, input);
+    this.physicsSystem.update(dt, this.player, input, level, this.collisionSystem);
     this.bubbleSystem.update(dt, this.player, input);
     this.collisionSystem.update(dt, this.player, this.bubbleSystem.getBubbles(), level);
     this.player.updateAnimation(dt);

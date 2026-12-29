@@ -24,6 +24,10 @@ export class Player {
     // Grounding & mechanic flags
     this.isGrounded = false;
     this.wasGrounded = false;
+    this.groundSurface = null;
+    this.airTime = 0;
+    this.peakFallSpeed = 0;
+    this.lastLandingImpact = 0;
     this.isInsideBubble = false;
 
     // Natural jump feel timers
@@ -57,6 +61,10 @@ export class Player {
     this.facing = 1;
     this.isGrounded = true;
     this.wasGrounded = true;
+    this.groundSurface = null;
+    this.airTime = 0;
+    this.peakFallSpeed = 0;
+    this.lastLandingImpact = 0;
     this.isInsideBubble = false;
     this.coyoteTimer = 0;
     this.jumpBufferTimer = 0;

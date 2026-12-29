@@ -61,6 +61,16 @@ export const PHYSICS_CONFIG = Object.freeze({
   coyoteTime: 0.1,
   jumpBufferTime: 0.12,
   buoyancyForce: -420,
+  /** Maximum travel distance per physics sub-step (prevents tunneling through thin surfaces). */
+  maxSubStepDistance: 8,
+  /** Safety cap on sub-steps per fixed tick. */
+  maxSubSteps: 12,
+  /** Epsilon strip beneath player feet used for stable ground detection. */
+  groundProbeDistance: 2,
+  /** Tolerance for swept one-way platform landing detection. */
+  oneWayTolerance: 4,
+  /** Minimum downward velocity (px/s) treated as a true landing impact. */
+  minLandingSpeed: 40,
 });
 
 /**
