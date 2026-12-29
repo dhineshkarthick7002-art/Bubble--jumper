@@ -1,5 +1,4 @@
 import {
-  GAME_META,
   GAME_STATES,
   LOOP_CONFIG,
   PLAYER_CONFIG,
@@ -7,6 +6,7 @@ import {
 } from '../config/constants.js';
 import { EventBus } from './EventBus.js';
 import { GameStateManager } from './GameStateManager.js';
+import { EnvironmentSystem } from '../systems/EnvironmentSystem.js';
 import { InputSystem } from '../systems/InputSystem.js';
 import { PhysicsSystem } from '../systems/PhysicsSystem.js';
 import { BubbleSystem } from '../systems/BubbleSystem.js';
@@ -32,6 +32,7 @@ export class Game {
     this.stateManager = new GameStateManager(this.eventBus);
 
     // Modular systems
+    this.environmentSystem = new EnvironmentSystem();
     this.inputSystem = new InputSystem(this.eventBus);
     this.physicsSystem = new PhysicsSystem();
     this.bubbleSystem = new BubbleSystem(this.eventBus);
@@ -54,13 +55,20 @@ export class Game {
       scale: 1,
       offsetX: 0,
       offsetY: 0,
+      worldWidth: VIRTUAL_VIEWPORT.width,
+      worldHeight: VIRTUAL_VIEWPORT.height,
+      isPortrait: false,
     };
     this.rafId = null;
     this.lastTimestamp = 0;
     this.accumulator = 0;
     this.isInitialized = false;
 
+    // Optional coordinate-grid overlay (?debug=1 or toggleLayoutGrid())
+    this.showLayoutGrid = new URLSearchParams(window.location.search).has('debug');
+
     this.handleResize = this.handleResize.bind(this);
+    this.preventTouchScroll = this.preventTouchScroll.bind(this);
     this.loop = this.loop.bind(this);
   }
 
@@ -73,8 +81,13 @@ export class Game {
     this.handleResize();
     window.addEventListener('resize', this.handleResize);
     window.addEventListener('orientationchange', this.handleResize);
+    window.visualViewport?.addEventListener('resize', this.handleResize);
+    document.addEventListener('touchmove', this.preventTouchScroll, {
+      passive: false,
+    });
 
     // Initialize subsystems
+    this.environmentSystem.init();
     this.inputSystem.init();
     this.physicsSystem.init();
     this.bubbleSystem.init();
@@ -97,6 +110,24 @@ export class Game {
     this.stateManager.setState(GAME_STATES.MENU);
     this.isInitialized = true;
     this.startLoop();
+  }
+
+  /**
+   * Prevent unwanted rubber-band scrolling on mobile browsers during gameplay.
+   *
+   * @param {TouchEvent} event
+   */
+  preventTouchScroll(event) {
+    event.preventDefault();
+  }
+
+  /**
+   * Toggle the 1280x720 coordinate system & safe-zone guide overlay.
+   *
+   * @param {boolean} [force]
+   */
+  toggleLayoutGrid(force) {
+    this.showLayoutGrid = typeof force === 'boolean' ? force : !this.showLayoutGrid;
   }
 
   /**
@@ -192,7 +223,7 @@ export class Game {
    */
   resetPlayerToSpawn() {
     const level = this.levelSystem.getCurrentLevel();
-    const spawn = level?.spawn || { x: 160, y: 520 };
+    const spawn = level?.spawn || { x: 132, y: 564 };
     this.player.reset(spawn.x, spawn.y);
   }
 
@@ -233,12 +264,22 @@ export class Game {
   }
 
   /**
-   * Update active gameplay systems during fixed-timestep ticks.
+   * Update ambient environment and active gameplay systems.
    *
    * @param {number} dt Fixed delta time in seconds.
    */
   update(dt) {
-    if (!this.stateManager.is(GAME_STATES.PLAYING)) return;
+    // Keep background atmosphere gently alive on menu & active states (freeze when paused).
+    if (!this.stateManager.is(GAME_STATES.PAUSED)) {
+      this.environmentSystem.update(dt);
+    }
+
+    if (!this.stateManager.is(GAME_STATES.PLAYING)) {
+      if (!this.stateManager.is(GAME_STATES.PAUSED)) {
+        this.levelSystem.updateAmbient(dt);
+      }
+      return;
+    }
 
     const input = this.inputSystem.getState();
     const level = this.levelSystem.getCurrentLevel();
@@ -253,7 +294,7 @@ export class Game {
   }
 
   /**
-   * Render the virtual viewport frame onto the responsive canvas.
+   * Render the full-bleed backdrop and the canonical 1280x720 single-screen arena.
    */
   render() {
     const { dpr, cssWidth, cssHeight, scale, offsetX, offsetY } = this.viewport;
@@ -261,43 +302,41 @@ export class Game {
 
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, cssWidth, cssHeight);
 
-    // Apply aspect-preserving letterbox transform
+    // 1. Cohesive full-bleed backdrop behind any letterbox/pillarbox margins
+    this.environmentSystem.renderOuterBackdrop(ctx, cssWidth, cssHeight);
+
+    // 2. Transform into canonical 1280x720 world coordinates
+    ctx.save();
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
-    this.renderBackgroundPlaceholder(ctx);
+    // Clip rendering strictly to the single-screen gameplay area
+    ctx.beginPath();
+    ctx.rect(0, 0, VIRTUAL_VIEWPORT.width, VIRTUAL_VIEWPORT.height);
+    ctx.clip();
+
+    this.environmentSystem.renderWorldBackground(ctx);
 
     const level = this.levelSystem.getCurrentLevel();
     this.levelSystem.render(ctx, level);
     this.bubbleSystem.render(ctx);
     this.player.render(ctx);
 
+    if (this.showLayoutGrid) {
+      this.environmentSystem.renderLayoutGrid(ctx);
+    }
+
     ctx.restore();
-  }
 
-  /**
-   * Minimal placeholder backdrop marking the virtual canvas bounds.
-   *
-   * @param {CanvasRenderingContext2D} ctx
-   */
-  renderBackgroundPlaceholder(ctx) {
-    ctx.fillStyle = 'rgba(13, 38, 66, 0.72)';
-    ctx.fillRect(0, 0, VIRTUAL_VIEWPORT.width, VIRTUAL_VIEWPORT.height);
+    // Crisp outer arena border drawn at exact transformed rectangle edge
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+    this.environmentSystem.renderArenaFrame(ctx);
+    ctx.restore();
 
-    ctx.strokeStyle = 'rgba(92, 225, 230, 0.25)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(1, 1, VIRTUAL_VIEWPORT.width - 2, VIRTUAL_VIEWPORT.height - 2);
-
-    ctx.fillStyle = 'rgba(158, 184, 214, 0.35)';
-    ctx.font = '600 18px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(
-      `${GAME_META.title} (${GAME_META.id}) — Modular Canvas Scaffold (${VIRTUAL_VIEWPORT.width}x${VIRTUAL_VIEWPORT.height})`,
-      VIRTUAL_VIEWPORT.width / 2,
-      VIRTUAL_VIEWPORT.height - 24
-    );
+    ctx.restore();
   }
 
   /**
@@ -323,6 +362,8 @@ export class Game {
     }
     window.removeEventListener('resize', this.handleResize);
     window.removeEventListener('orientationchange', this.handleResize);
+    window.visualViewport?.removeEventListener('resize', this.handleResize);
+    document.removeEventListener('touchmove', this.preventTouchScroll);
     this.inputSystem.destroy();
     this.hudSystem.destroy();
     this.eventBus.clear();

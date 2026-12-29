@@ -21,27 +21,36 @@
 
 html,
 body {
+  position: fixed;
+  inset: 0;
   width: 100%;
   height: 100%;
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background: radial-gradient(circle at top, var(--bg-mid), var(--bg-deep));
+  background: linear-gradient(180deg, #0c3559 0%, #071b33 55%, #04101f 100%);
   color: var(--text-main);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
+  touch-action: none;
 }
 
 #game-shell {
-  position: relative;
+  position: fixed;
+  inset: 0;
   width: 100vw;
+  height: 100vh;
+  height: 100svh;
   height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  overscroll-behavior: none;
   touch-action: none;
 }
 
@@ -51,6 +60,7 @@ body {
   height: 100%;
   touch-action: none;
   background: transparent;
+  image-rendering: auto;
 }
 
 .hidden {
@@ -120,8 +130,8 @@ body {
   justify-content: center;
   padding: calc(1rem + var(--safe-top)) calc(1rem + var(--safe-right))
     calc(1rem + var(--safe-bottom)) calc(1rem + var(--safe-left));
-  background: rgba(4, 12, 24, 0.62);
-  backdrop-filter: blur(4px);
+  background: rgba(4, 14, 28, 0.36);
+  backdrop-filter: blur(2px);
   z-index: 20;
 }
 
@@ -238,11 +248,34 @@ body {
 
 @media (max-width: 640px) {
   .hud__group {
-    min-width: 3.6rem;
+    min-width: 3.4rem;
     padding: 0.25rem 0.5rem;
   }
 
   .hud__value {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
+  }
+
+  .overlay__card {
+    padding: 1.15rem;
+  }
+
+  .overlay__hint {
+    display: none;
+  }
+}
+
+@media (max-height: 480px) {
+  .hud {
+    top: calc(0.4rem + var(--safe-top));
+    gap: 0.45rem;
+  }
+
+  .hud__group {
+    padding: 0.2rem 0.45rem;
+  }
+
+  .touch-controls {
+    bottom: calc(0.5rem + var(--safe-bottom));
   }
 }

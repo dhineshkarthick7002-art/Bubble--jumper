@@ -13,6 +13,25 @@ export const VIRTUAL_VIEWPORT = Object.freeze({
   height: 720,
 });
 
+/**
+ * Canonical single-screen layout zones inside VIRTUAL_VIEWPORT.
+ * All levels, platforms, HUD clearances, and spawn points reference these bounds.
+ */
+export const WORLD_LAYOUT = Object.freeze({
+  left: 0,
+  right: VIRTUAL_VIEWPORT.width,
+  top: 0,
+  bottom: VIRTUAL_VIEWPORT.height,
+  /** Top band reserved for the HUD overlay so key platforms stay unobstructed. */
+  hudSafeTop: 92,
+  /** Horizontal inner margin for interactive ledges and goal elements. */
+  sideMargin: 48,
+  /** Top Y coordinate of the primary ground surface. */
+  groundY: 620,
+  /** Thickness of the ground strip extending to the bottom edge. */
+  groundHeight: 100,
+});
+
 export const LOOP_CONFIG = Object.freeze({
   fixedTimeStep: 1 / 60,
   maxDeltaSeconds: 0.05,
